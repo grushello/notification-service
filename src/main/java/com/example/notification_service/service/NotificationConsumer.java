@@ -21,12 +21,15 @@ public class NotificationConsumer {
             groupId = "${spring.kafka.consumer.group-id}"
     )
     public void consume(String message) {
+        log.info("Received Kafka message: {}", message);
+        OrderCreatedEvent event;
 
-        OrderCreatedEvent event =
-                jsonMapper.readValue(
-                        message,
-                        OrderCreatedEvent.class
-                );
+        try {
+            event = jsonMapper.readValue(message, OrderCreatedEvent.class);
+        } catch (Exception e) {
+            log.error("Malformed order JSON: {}", message, e);
+            return;
+        }
 
         log.info("Received order-created event: {}", event);
 
